@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Clothing Inventory Dashboard</title>
+
+    <style>
+
+        body{
+            font-family: Arial;
+            margin:40px;
+        }
+
+        input{
+            margin:5px;
+            padding:8px;
+        }
+
+        button{
+            padding:8px 15px;
+            cursor:pointer;
+            margin-right:5px;
+        }
+
+        table{
+            border-collapse: collapse;
+            width:100%;
+            margin-top:20px;
+        }
+
+        th, td{
+            border:1px solid black;
+            padding:10px;
+            text-align:left;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<h1>Clothing Inventory Dashboard</h1>
+
+<h2>Add / Edit Product</h2>
+
+<form id="productForm">
+
+    <input
+        type="text"
+        id="name"
+        placeholder="Product Name"
+        required
+    >
+
+    <input
+        type="text"
+        id="size"
+        placeholder="Size"
+        required
+    >
+
+    <input
+        type="text"
+        id="color"
+        placeholder="Color"
+        required
+    >
+
+    <input
+        type="number"
+        id="price"
+        placeholder="Price"
+        required
+    >
+
+    <input
+        type="number"
+        id="stock"
+        placeholder="Stock"
+        required
+    >
+
+    <button
+        type="submit"
+        id="submitButton"
+    >
+        Add Product
+    </button>
+
+</form>
+
+<h2>Inventory</h2>
+
+<table>
+
+    <thead>
+
+        <tr>
+
+            <th>S.No</th>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Size</th>
+            <th>Color</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Action</th>
+
+        </tr>
+
+    </thead>
+
+    <tbody id="inventoryTable">
+
+    </tbody>
+
+</table>
+
+<script>
+
+let editingProductId = null;
+let products = [];
+
+async function loadProducts(){
+
+    const response =
+        await fetch(
+            "http://127.0.0.1:8000/products"
+        );
+
+    products =
+        await response.json();
+
+    const table =
+        document.getElementById(
+            "inventoryTable"
+        );
+
+    table.innerHTML = "";
+
+    products.forEach((product, index) => {
+
+        table.innerHTML += `
+            <tr>
+
+                <td>${index + 1}</td>
+
+                <td>${product.id}</td>
+
+                <td>${product.name}</td>
+
+                <td>${product.size}</td>
+
+                <td>${product.color}</td>
+
+                <td>${product.price}</td>
+
+                <td>${product.stock}</td>
+
+                <td>
+
+                    <button
+                        onclick="editProduct(${product.id})"
+                    >
+                        Edit
+                    </button>
+
+                    <button
+                        onclick="deleteProduct(${product.id})"
+                    >
+                        Delete
+                    </button>
+
+                </td>
+
+            </tr>
+        `;
+
+    });
+
+}
+
+document
+.getElementById("productForm")
+.addEventListener(
+    "submit",
+    async function(e){
+
+        e.preventDefault();
+
+        const product = {
+
+            name:
+                document.getElementById(
+                    "name"
+                ).value,
+
+            size:
+                document.getElementById(
+                    "size"
+                ).value,
+
+            color:
+                document.getElementById(
+                    "color"
+                ).value,
+
+            price:
+                parseFloat(
+                    document.getElementById(
+                        "price"
+                    ).value
+                ),
+
+            stock:
+                parseInt(
+                    document.getElementById(
+                        "stock"
+                    ).value
+                )
+
+        };
+
+        if(editingProductId){
+
+            await fetch(
+                `http://127.0.0.1:8000/products/${editingProductId}`,
+                {
+                    method:"PUT",
+
+                    headers:{
+                        "Content-Type":
+                        "application/json"
+                    },
+
+                    body:
+                        JSON.stringify(product)
+                }
+            );
+
+        }
+        else{
+
+            await fetch(
+                "http://127.0.0.1:8000/products",
+                {
+                    method:"POST",
+
+                    headers:{
+                        "Content-Type":
+                        "application/json"
+                    },
+
+                    body:
+                        JSON.stringify(product)
+                }
+            );
+
+        }
+
+        document
+        .getElementById(
+            "productForm"
+        )
+        .reset();
+
+        editingProductId = null;
+
+        document.getElementById(
+            "submitButton"
+        ).innerText =
+            "Add Product";
+
+        loadProducts();
+
+    }
+);
+
+function editProduct(productId){
+
+    const product =
+        products.find(
+            p => p.id === productId
+        );
+
+    editingProductId = productId;
+
+    document.getElementById(
+        "name"
+    ).value =
+        product.name;
+
+    document.getElementById(
+        "size"
+    ).value =
+        product.size;
+
+    document.getElementById(
+        "color"
+    ).value =
+        product.color;
+
+    document.getElementById(
+        "price"
+    ).value =
+        product.price;
+
+    document.getElementById(
+        "stock"
+    ).value =
+        product.stock;
+
+    document.getElementById(
+        "submitButton"
+    ).innerText =
+        "Update Product";
+
+}
+
+async function deleteProduct(productId){
+
+    const confirmed =
+        confirm(
+            "Delete this product?"
+        );
+
+    if(!confirmed){
+        return;
+    }
+
+    await fetch(
+        `http://127.0.0.1:8000/products/${productId}`,
+        {
+            method:"DELETE"
+        }
+    );
+
+    loadProducts();
+
+}
+
+loadProducts();
+
+</script>
+
+</body>
+
+</html>
