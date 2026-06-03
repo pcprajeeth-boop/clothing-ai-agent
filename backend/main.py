@@ -1,5 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
 
 from backend.database import (
     create_database,
@@ -8,9 +10,12 @@ from backend.database import (
     delete_product,
     update_product
 )
+
 from backend.models import Product
 
 app = FastAPI()
+
+templates = Jinja2Templates(directory="templates")
 
 app.add_middleware(
     CORSMiddleware,
@@ -22,15 +27,21 @@ app.add_middleware(
 
 create_database()
 
-@app.get("/")
-def home():
-    return {
-        "message": "Clothing AI Agent Running"
-    }
+
+@app.get("/", response_class=HTMLResponse)
+def dashboard(request: Request):
+
+    return templates.TemplateResponse(
+        request=request,
+        name="dashboard.html"
+    )
+
 
 @app.get("/products")
 def products():
+
     return get_products()
+
 
 @app.post("/products")
 def create_product(product: Product):
@@ -46,6 +57,8 @@ def create_product(product: Product):
     return {
         "message": "Product Added Successfully"
     }
+
+
 @app.delete("/products/{product_id}")
 def remove_product(product_id: int):
 
@@ -54,6 +67,8 @@ def remove_product(product_id: int):
     return {
         "message": "Product Deleted"
     }
+
+
 @app.put("/products/{product_id}")
 def edit_product(
     product_id: int,
