@@ -3,120 +3,230 @@
 
 <head>
 
-    <title>Clothing Inventory Dashboard</title>
+<meta charset="UTF-8">
 
-    <style>
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
 
-        body{
-            font-family: Arial;
-            margin:40px;
-        }
+<title>Clothing Inventory</title>
 
-        input{
-            margin:5px;
-            padding:8px;
-        }
+<style>
 
-        button{
-            padding:8px 15px;
-            cursor:pointer;
-            margin-right:5px;
-        }
+*{
+    box-sizing:border-box;
+}
 
-        table{
-            border-collapse: collapse;
-            width:100%;
-            margin-top:20px;
-        }
+body{
 
-        th, td{
-            border:1px solid black;
-            padding:10px;
-            text-align:left;
-        }
+    font-family:Arial,sans-serif;
 
-    </style>
+    margin:0;
+
+    padding:20px;
+
+    background:#f5f5f5;
+}
+
+.container{
+
+    max-width:700px;
+
+    margin:auto;
+}
+
+h1{
+
+    text-align:center;
+
+    margin-bottom:25px;
+}
+
+.card{
+
+    background:white;
+
+    padding:20px;
+
+    border-radius:12px;
+
+    margin-bottom:20px;
+
+    box-shadow:
+    0 2px 8px rgba(0,0,0,0.1);
+}
+
+label{
+
+    display:block;
+
+    margin-top:10px;
+
+    margin-bottom:5px;
+
+    font-weight:bold;
+}
+
+input{
+
+    width:100%;
+
+    padding:12px;
+
+    border:1px solid #ccc;
+
+    border-radius:8px;
+
+    font-size:16px;
+}
+
+button{
+
+    border:none;
+
+    border-radius:8px;
+
+    padding:12px 16px;
+
+    font-size:16px;
+
+    cursor:pointer;
+
+    margin-top:10px;
+}
+
+.primary{
+
+    width:100%;
+
+    background:#000;
+
+    color:white;
+}
+
+.edit{
+
+    background:#007bff;
+
+    color:white;
+}
+
+.delete{
+
+    background:#dc3545;
+
+    color:white;
+}
+
+.product-card{
+
+    background:white;
+
+    padding:15px;
+
+    border-radius:12px;
+
+    margin-bottom:15px;
+
+    box-shadow:
+    0 2px 8px rgba(0,0,0,0.1);
+}
+
+.product-name{
+
+    font-size:20px;
+
+    font-weight:bold;
+
+    margin-bottom:10px;
+}
+
+.actions{
+
+    display:flex;
+
+    gap:10px;
+
+    margin-top:15px;
+}
+
+.actions button{
+
+    flex:1;
+}
+
+</style>
 
 </head>
 
 <body>
 
-<h1>Clothing Inventory Dashboard</h1>
+<div class="container">
 
-<h2>Add / Edit Product</h2>
+<h1>Clothing Inventory</h1>
+
+<div class="card">
 
 <form id="productForm">
 
-    <input
-        type="text"
-        id="name"
-        placeholder="Product Name"
-        required
-    >
+<label>Product Name</label>
 
-    <input
-        type="text"
-        id="size"
-        placeholder="Size"
-        required
-    >
+<input
+    type="text"
+    id="name"
+    required
+>
 
-    <input
-        type="text"
-        id="color"
-        placeholder="Color"
-        required
-    >
+<label>Size</label>
 
-    <input
-        type="number"
-        id="price"
-        placeholder="Price"
-        required
-    >
+<input
+    type="text"
+    id="size"
+    required
+>
 
-    <input
-        type="number"
-        id="stock"
-        placeholder="Stock"
-        required
-    >
+<label>Color</label>
 
-    <button
-        type="submit"
-        id="submitButton"
-    >
-        Add Product
-    </button>
+<input
+    type="text"
+    id="color"
+    required
+>
+
+<label>Price</label>
+
+<input
+    type="number"
+    id="price"
+    required
+>
+
+<label>Stock</label>
+
+<input
+    type="number"
+    id="stock"
+    required
+>
+
+<button
+    class="primary"
+    type="submit"
+    id="submitButton"
+>
+    Add Product
+</button>
 
 </form>
 
-<h2>Inventory</h2>
+</div>
 
-<table>
+<div id="inventoryList">
 
-    <thead>
+</div>
 
-        <tr>
-
-            <th>S.No</th>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Size</th>
-            <th>Color</th>
-            <th>Price</th>
-            <th>Stock</th>
-            <th>Action</th>
-
-        </tr>
-
-    </thead>
-
-    <tbody id="inventoryTable">
-
-    </tbody>
-
-</table>
+</div>
 
 <script>
 
@@ -126,56 +236,70 @@ let products = [];
 async function loadProducts(){
 
     const response =
-        await fetch(
-            "/products"
-        );
+        await fetch("/products");
 
     products =
         await response.json();
 
-    const table =
+    const inventory =
         document.getElementById(
-            "inventoryTable"
+            "inventoryList"
         );
 
-    table.innerHTML = "";
+    inventory.innerHTML = "";
 
-    products.forEach((product, index) => {
+    products.forEach(product => {
 
-        table.innerHTML += `
-            <tr>
+        inventory.innerHTML += `
 
-                <td>${index + 1}</td>
+        <div class="product-card">
 
-                <td>${product.id}</td>
+            <div class="product-name">
 
-                <td>${product.name}</td>
+                ${product.name}
 
-                <td>${product.size}</td>
+            </div>
 
-                <td>${product.color}</td>
+            <p>
+                Size:
+                ${product.size}
+            </p>
 
-                <td>${product.price}</td>
+            <p>
+                Color:
+                ${product.color}
+            </p>
 
-                <td>${product.stock}</td>
+            <p>
+                Price:
+                ₹${product.price}
+            </p>
 
-                <td>
+            <p>
+                Stock:
+                ${product.stock}
+            </p>
 
-                    <button
-                        onclick="editProduct(${product.id})"
-                    >
-                        Edit
-                    </button>
+            <div class="actions">
 
-                    <button
-                        onclick="deleteProduct(${product.id})"
-                    >
-                        Delete
-                    </button>
+                <button
+                    class="edit"
+                    onclick="editProduct(${product.id})"
+                >
+                    Edit
+                </button>
 
-                </td>
+                <button
+                    class="delete"
+                    onclick="deleteProduct(${product.id})"
+                >
+                    Delete
+                </button>
 
-            </tr>
+            </div>
+
+        </div>
+
         `;
 
     });
@@ -185,156 +309,183 @@ async function loadProducts(){
 document
 .getElementById("productForm")
 .addEventListener(
-    "submit",
-    async function(e){
+"submit",
+async function(e){
 
-        e.preventDefault();
+    e.preventDefault();
 
-        const product = {
+    const product = {
 
-            name:
-                document.getElementById(
-                    "name"
-                ).value,
-
-            size:
-                document.getElementById(
-                    "size"
-                ).value,
-
-            color:
-                document.getElementById(
-                    "color"
-                ).value,
-
-            price:
-                parseFloat(
-                    document.getElementById(
-                        "price"
-                    ).value
-                ),
-
-            stock:
-                parseInt(
-                    document.getElementById(
-                        "stock"
-                    ).value
-                )
-
-        };
-
-        if(editingProductId){
-
-            await fetch(
-                `/products/${editingProductId}`,
-                {
-                    method:"PUT",
-
-                    headers:{
-                        "Content-Type":
-                        "application/json"
-                    },
-
-                    body:
-                        JSON.stringify(product)
-                }
-            );
-
-        }
-        else{
-
-            await fetch(
-                "/products",
-                {
-                    method:"POST",
-
-                    headers:{
-                        "Content-Type":
-                        "application/json"
-                    },
-
-                    body:
-                        JSON.stringify(product)
-                }
-            );
-
-        }
-
-        document
-        .getElementById(
-            "productForm"
-        )
-        .reset();
-
-        editingProductId = null;
-
+        name:
         document.getElementById(
-            "submitButton"
-        ).innerText =
-            "Add Product";
+            "name"
+        ).value,
 
-        loadProducts();
+        size:
+        document.getElementById(
+            "size"
+        ).value,
+
+        color:
+        document.getElementById(
+            "color"
+        ).value,
+
+        price:
+        parseFloat(
+            document.getElementById(
+                "price"
+            ).value
+        ),
+
+        stock:
+        parseInt(
+            document.getElementById(
+                "stock"
+            ).value
+        )
+
+    };
+
+    if(editingProductId){
+
+        await fetch(
+
+            `/products/${editingProductId}`,
+
+            {
+                method:"PUT",
+
+                headers:{
+                    "Content-Type":
+                    "application/json"
+                },
+
+                body:
+                JSON.stringify(product)
+            }
+        );
 
     }
-);
+    else{
+
+        await fetch(
+
+            "/products",
+
+            {
+                method:"POST",
+
+                headers:{
+                    "Content-Type":
+                    "application/json"
+                },
+
+                body:
+                JSON.stringify(product)
+            }
+        );
+
+    }
+
+    document
+    .getElementById(
+        "productForm"
+    )
+    .reset();
+
+    editingProductId = null;
+
+    document
+    .getElementById(
+        "submitButton"
+    )
+    .innerText =
+    "Add Product";
+
+    loadProducts();
+
+});
 
 function editProduct(productId){
 
     const product =
-        products.find(
-            p => p.id === productId
-        );
+    products.find(
+        p => p.id === productId
+    );
 
-    editingProductId = productId;
+    editingProductId =
+    productId;
 
-    document.getElementById(
+    document
+    .getElementById(
         "name"
-    ).value =
-        product.name;
+    )
+    .value =
+    product.name;
 
-    document.getElementById(
+    document
+    .getElementById(
         "size"
-    ).value =
-        product.size;
+    )
+    .value =
+    product.size;
 
-    document.getElementById(
+    document
+    .getElementById(
         "color"
-    ).value =
-        product.color;
+    )
+    .value =
+    product.color;
 
-    document.getElementById(
+    document
+    .getElementById(
         "price"
-    ).value =
-        product.price;
+    )
+    .value =
+    product.price;
 
-    document.getElementById(
+    document
+    .getElementById(
         "stock"
-    ).value =
-        product.stock;
+    )
+    .value =
+    product.stock;
 
-    document.getElementById(
+    document
+    .getElementById(
         "submitButton"
-    ).innerText =
-        "Update Product";
+    )
+    .innerText =
+    "Update Product";
+
+    window.scrollTo(
+        {
+            top:0,
+            behavior:"smooth"
+        }
+    );
 
 }
 
 async function deleteProduct(productId){
 
-    const confirmed =
-        confirm(
+    if(
+        !confirm(
             "Delete this product?"
-        );
-
-    if(!confirmed){
+        )
+    ){
         return;
     }
 
     await fetch(
+
         `/products/${productId}`,
+
         {
             method:"DELETE"
         }
+
     );
 
     loadProducts();
