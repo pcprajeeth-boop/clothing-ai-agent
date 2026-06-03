@@ -43,6 +43,33 @@ def products():
     return get_products()
 
 
+@app.get("/stats")
+def get_stats():
+
+    products = get_products()
+
+    total_products = len(products)
+
+    total_stock = sum(
+        product["stock"]
+        for product in products
+    )
+
+    low_stock = len(
+        [
+            product
+            for product in products
+            if product["stock"] <= 5
+        ]
+    )
+
+    return {
+        "total_products": total_products,
+        "total_stock": total_stock,
+        "low_stock": low_stock
+    }
+
+
 @app.post("/products")
 def create_product(product: Product):
 
