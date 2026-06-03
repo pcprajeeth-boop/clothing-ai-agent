@@ -127,7 +127,7 @@ async function loadProducts(){
 
     const response =
         await fetch(
-            "http://127.0.0.1:8000/products"
+            "/products"
         );
 
     products =
@@ -226,7 +226,7 @@ document
         if(editingProductId){
 
             await fetch(
-                `http://127.0.0.1:8000/products/${editingProductId}`,
+                `/products/${editingProductId}`,
                 {
                     method:"PUT",
 
@@ -244,7 +244,7 @@ document
         else{
 
             await fetch(
-                "http://127.0.0.1:8000/products",
+                "/products",
                 {
                     method:"POST",
 
@@ -331,7 +331,7 @@ async function deleteProduct(productId){
     }
 
     await fetch(
-        `http://127.0.0.1:8000/products/${productId}`,
+        `/products/${productId}`,
         {
             method:"DELETE"
         }
